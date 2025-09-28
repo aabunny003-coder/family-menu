@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>家庭菜单</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f9f9f9; }
+    h1 { text-align: center; }
+    .category { margin: 20px 0; }
+    .dish {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 10px;
+      margin: 10px 0;
+      background: #fff;
+      display: flex;
+      align-items: center;
+    }
+    .dish img {
+      width: 120px;
+      height: 80px;
+      object-fit: cover;
+      margin-right: 15px;
+      border-radius: 8px;
+    }
+    .dish-info { flex: 1; }
+    .dish h3 { margin: 0 0 5px; }
+    .dish button {
+      background: #4CAF50; color: #fff; border: none;
+      padding: 5px 10px; border-radius: 5px; cursor: pointer;
+    }
+    #summary {
+      margin-top: 30px; padding: 15px; border: 2px solid #333;
+      background: #fff; border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>家庭菜单</h1>
+
+  <div class="category" id="sucai">
+    <h2>素菜</h2>
+  </div>
+
+  <div class="category" id="huncai">
+    <h2>荤菜</h2>
+  </div>
+
+  <div id="summary">
+    <h2>已选菜单</h2>
+    <ul id="selected"></ul>
+    <h3>所需食材：</h3>
+    <ul id="ingredients"></ul>
+  </div>
+
+  <script>
+    const dishes = {
+      sucai: [
+        { name: "清炒西兰花", image: "images/sucaixiang.jpg", ingredients: ["西兰花", "蒜", "盐"], steps: "热锅加油，放蒜炒香，加西兰花翻炒，加盐出锅。" }
+      ],
+      huncai: [
+        { name: "红烧肉", image: "images/hongshaorou.jpg", ingredients: ["五花肉", "生抽", "老抽", "糖"], steps: "五花肉焯水，放调料炖煮至软烂即可。" }
+      ]
+    };
+
+    const selected = [];
+    const allIngredients = new Set();
+
+    function renderDishes() {
+      for (let category in dishes) {
+        const container = document.getElementById(category);
+        dishes[category].forEach(dish => {
+          const div = document.createElement("div");
+          div.className = "dish";
+          div.innerHTML = `
+            <img src="${dish.image}" alt="${dish.name}">
+            <div class="dish-info">
+              <h3>${dish.name}</h3>
+              <p>食材: ${dish.ingredients.join(", ")}</p>
+              <p>做法: ${dish.steps}</p>
+              <button onclick="selectDish('${dish.name}', ${JSON.stringify(dish.ingredients)})">加入菜单</button>
+            </div>
+          `;
+          container.appendChild(div);
+        });
+      }
+    }
+
+    function selectDish(name, ingredients) {
+      if (!selected.includes(name)) {
+        selected.push(name);
+        ingredients.forEach(i => allIngredients.add(i));
+        updateSummary();
+      }
+    }
+
+    function updateSummary() {
+      document.getElementById("selected").innerHTML =
+        selected.map(s => `<li>${s}</li>`).join("");
+      document.getElementById("ingredients").innerHTML =
+        Array.from(allIngredients).map(i => `<li>${i}</li>`).join("");
+    }
+
+    renderDishes();
+  </script>
+</body>
+</html>
